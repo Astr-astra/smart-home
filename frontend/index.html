@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Home</title>
+
+
+    <style>
+
+
+
+        body {
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Helvetica,
+                Arial,
+                sans-serif;
+
+            background: #f4f6f8;
+
+            margin: 0;
+
+            padding: 30px;
+
+            color: #222;
+        }
+
+
+        h1 {
+
+            text-align: center;
+
+            margin-bottom: 25px;
+        }
+
+
+        h2 {
+
+            margin-top: 30px;
+        }
+
+
+        /* =====================================================
+           SUMMARY
+        ===================================================== */
+
+        #summary {
+
+            max-width: 880px;
+
+            margin: 20px auto;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(5, 1fr);
+
+            gap: 15px;
+        }
+
+
+        .summary-card {
+
+            background: white;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            text-align: center;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.1);
+        }
+
+
+        .summary-icon {
+
+            font-size: 30px;
+        }
+
+
+        .summary-value {
+
+            font-size: 24px;
+
+            font-weight: bold;
+
+            margin-top: 5px;
+        }
+
+
+        .summary-label {
+
+            color: #555;
+
+            margin-top: 5px;
+        }
+
+
+        /* =====================================================
+           TRIGGER RESULT
+        ===================================================== */
+
+        #trigger-result {
+
+            max-width: 880px;
+
+            margin: 20px auto;
+        }
+
+
+        .trigger-success {
+
+            background: #e8f5e9;
+
+            color: #2e7d32;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            font-weight: bold;
+        }
+
+
+        /* =====================================================
+           AUTOMATION RULES
+        ===================================================== */
+
+        .automation-section {
+
+            max-width: 880px;
+
+            margin: 35px auto 40px;
+        }
+
+
+        .automation-section h2 {
+
+            margin: 0 0 20px;
+
+            font-size: 26px;
+        }
+
+
+        #automation-rules {
+
+            width: 100%;
+        }
+
+
+        .automation-card {
+
+            background: white;
+
+            padding: 24px;
+
+            margin-bottom: 18px;
+
+            border-radius: 14px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 25px;
+
+            box-shadow:
+                0 3px 12px rgba(0,0,0,0.08);
+        }
+
+
+        .automation-info {
+
+            flex: 1;
+        }
+
+
+        .automation-card h3 {
+
+            margin: 0 0 15px;
+
+            font-size: 20px;
+        }
+
+
+        .automation-description {
+
+            margin: 7px 0;
+
+            color: #555;
+
+            line-height: 1.5;
+        }
+
+
+        .automation-enabled {
+
+            display: inline-block;
+
+            margin-top: 10px;
+
+            color: #188038;
+
+            font-weight: 600;
+        }
+
+
+        .automation-disabled {
+
+            display: inline-block;
+
+            margin-top: 10px;
+
+            color: #d93025;
+
+            font-weight: 600;
+        }
+
+
+        .automation-button {
+
+            padding: 10px 22px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            background: #555;
+
+            color: white;
+        }
+
+
+        .automation-button:hover {
+
+            opacity: 0.85;
+        }
+
+
+        /* =====================================================
+           AUTOMATION HISTORY
+        ===================================================== */
+
+        #history {
+
+            max-width: 880px;
+
+            margin: 30px auto;
+        }
+
+
+        .history-item {
+
+            background: white;
+
+            padding: 15px;
+
+            margin-bottom: 10px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 2px 8px rgba(0,0,0,0.06);
+        }
+
+
+        .history-action {
+
+            font-weight: bold;
+        }
+
+
+        .history-details {
+
+            color: #555;
+
+            margin-top: 5px;
+        }
+
+
+        /* =====================================================
+           DEVICES
+        ===================================================== */
+
+        #devices {
+
+            max-width: 880px;
+
+            margin: 30px auto;
+        }
+
+
+        .room {
+
+            margin-bottom: 35px;
+        }
+
+
+        .room h2 {
+
+            margin-bottom: 15px;
+        }
+
+
+        .room-devices {
+
+            width: 100%;
+        }
+
+
+        .device {
+
+            background: white;
+
+            padding: 20px;
+
+            margin-bottom: 15px;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 3px 10px rgba(0,0,0,0.08);
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+        }
+
+
+        .device-info {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+        }
+
+
+        .device-icon {
+
+            font-size: 35px;
+        }
+
+
+        .status-on {
+
+            color: green;
+
+            font-weight: bold;
+        }
+
+
+        .status-off {
+
+            color: red;
+
+            font-weight: bold;
+        }
+
+
+        .monitoring {
+
+            color: #555;
+
+            font-weight: bold;
+        }
+
+
+        /* =====================================================
+           BUTTONS
+        ===================================================== */
+
+        button {
+
+            padding: 10px 20px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+        }
+
+
+        button:hover {
+
+            opacity: 0.85;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE DESIGN
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            #summary {
+
+                grid-template-columns:
+                    repeat(3, 1fr);
+            }
+
+        }
+
+
+        @media (max-width: 650px) {
+
+            body {
+
+                padding: 15px;
+            }
+
+
+            #summary {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+
+            .automation-card {
+
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+
+            .automation-button {
+
+                width: 100%;
+            }
+
+
+            .device {
+
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+        }
+
+
+        @media (max-width: 450px) {
+
+            #summary {
+
+                grid-template-columns:
+                    1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         PAGE TITLE
+    ====================================================== -->
+
+    <h1>🏠 Smart Home</h1>
+
+
+    <!-- =====================================================
+         SUMMARY
+    ====================================================== -->
+
+    <div id="summary">
+
+        Loading summary...
+
+    </div>
+
+
+    <!-- =====================================================
+         TRIGGER RESULT
+    ====================================================== -->
+
+    <div id="trigger-result"></div>
+
+
+    <!-- =====================================================
+         AUTOMATION RULES
+    ====================================================== -->
+
+    <div class="automation-section">
+
+        <h2>⚙️ Automation Rules</h2>
+
+        <div id="automation-rules">
+
+            Loading automations...
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         AUTOMATION HISTORY
+    ====================================================== -->
+
+    <div id="history">
+
+        <h2>⚡ Automation History</h2>
+
+        <div id="history-list">
+
+            Loading history...
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DEVICES
+    ====================================================== -->
+
+    <div id="devices">
+
+        Loading devices...
+
+    </div>
+
+
+    <script>
+
+
+        /* =====================================================
+           LOAD SUMMARY
+        ===================================================== */
+
+        async function loadSummary() {
+
+            const response =
+                await fetch("/api/summary");
+
+            const summary =
+                await response.json();
+
+            const container =
+                document.getElementById("summary");
+
+
+            container.innerHTML = `
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🟢
+                    </div>
+
+                    <div class="summary-value">
+                        ${summary.system}
+                    </div>
+
+                    <div class="summary-label">
+                        System
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🏠
+                    </div>
+
+                    <div class="summary-value">
+                        ${summary.rooms}
+                    </div>
+
+                    <div class="summary-label">
+                        Rooms
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        💡
+                    </div>
+
+                    <div class="summary-value">
+                        ${summary.devices}
+                    </div>
+
+                    <div class="summary-label">
+                        Devices
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        ⚡
+                    </div>
+
+                    <div class="summary-value">
+                        ${summary.devices_on}
+                    </div>
+
+                    <div class="summary-label">
+                        Devices ON
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🔔
+                    </div>
+
+                    <div class="summary-value">
+                        ${summary.active_sensors}
+                    </div>
+
+                    <div class="summary-label">
+                        Active Sensors
+                    </div>
+
+                </div>
+
+            `;
+        }
+
+
+
+        /* =====================================================
+           LOAD DEVICES
+        ===================================================== */
+
+        async function loadDevices() {
+
+            const response =
+                await fetch("/api/devices");
+
+            const devices =
+                await response.json();
+
+
+            const container =
+                document.getElementById("devices");
+
+
+            container.innerHTML = "";
+
+
+            /*
+             * Group devices by room
+             */
+
+            const rooms = {};
+
+
+            devices.forEach(device => {
+
+                if (!rooms[device.room]) {
+
+                    rooms[device.room] = [];
+
+                }
+
+
+                rooms[device.room].push(device);
+
+            });
+
+
+            /*
+             * Create every room dynamically
+             */
+
+            Object.keys(rooms).forEach(room => {
+
+                const roomSection =
+                    document.createElement("div");
+
+
+                roomSection.className = "room";
+
+
+                roomSection.innerHTML = `
+
+                    <h2>
+
+                        ${getRoomIcon(room)}
+
+                        ${room}
+
+                    </h2>
+
+                `;
+
+
+                const roomDevices =
+                    document.createElement("div");
+
+
+                roomDevices.className =
+                    "room-devices";
+
+
+                /*
+                 * Add devices inside room
+                 */
+
+                rooms[room].forEach(device => {
+
+                    const deviceElement =
+                        document.createElement("div");
+
+
+                    deviceElement.className =
+                        "device";
+
+
+                    const icon =
+                        getDeviceIcon(device.type);
+
+
+                    const displayType =
+                        getDisplayType(device.type);
+
+
+                    let control = "";
+
+
+                    /*
+                     * Motion sensors
+                     */
+
+                    if (
+                        device.type === "motion_sensor"
+                    ) {
+
+                        control = `
+
+                            <button
+                                onclick="triggerSensor(${device.id})">
+
+                                Trigger Motion
+
+                            </button>
+
+                        `;
+
+                    }
+
+
+                    /*
+                     * Other sensors
+                     */
+
+                    else if (
+
+                        device.type === "smoke_sensor" ||
+
+                        device.type === "door_sensor"
+
+                    ) {
+
+                        control = `
+
+                            <span class="monitoring">
+
+                                Monitoring
+
+                            </span>
+
+                        `;
+
+                    }
+
+
+                    /*
+                     * Normal controllable devices
+                     */
+
+                    else {
+
+                        control = `
+
+                            <button
+                                onclick="toggleDevice(${device.id})">
+
+                                ${
+                                    device.status === "on"
+                                    ? "Turn Off"
+                                    : "Turn On"
+                                }
+
+                            </button>
+
+                        `;
+
+                    }
+
+
+                    deviceElement.innerHTML = `
+
+                        <div class="device-info">
+
+
+                            <div class="device-icon">
+
+                                ${icon}
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+
+                                    ${device.name}
+
+                                </strong>
+
+
+                                <br>
+
+
+                                Type:
+
+                                ${displayType}
+
+
+                                <br>
+
+
+                                Status:
+
+
+                                <span class="${
+                                    device.status === "on"
+                                    ? "status-on"
+                                    : "status-off"
+                                }">
+
+                                    ${device.status}
+
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+
+                        ${control}
+
+                    `;
+
+
+                    roomDevices.appendChild(
+                        deviceElement
+                    );
+
+                });
+
+
+                roomSection.appendChild(
+                    roomDevices
+                );
+
+
+                container.appendChild(
+                    roomSection
+                );
+
+            });
+
+        }
+
+
+
+        /* =====================================================
+           ROOM ICONS
+        ===================================================== */
+
+        function getRoomIcon(room) {
+
+            const icons = {
+
+                "Living Room": "🛋️",
+
+                "Bedroom 1": "🛏️",
+
+                "Bedroom 2": "🛏️",
+
+                "Bedroom 3": "🛏️",
+
+                "Kitchen": "🍳",
+
+                "Dining Room": "🍽️",
+
+                "Basement": "🪜",
+
+                "Garage": "🚗",
+
+                "Entrance": "🚪"
+
+            };
+
+
+            return icons[room] || "🏠";
+
+        }
+
+
+
+        /* =====================================================
+           DEVICE ICONS
+        ===================================================== */
+
+        function getDeviceIcon(type) {
+
+            const icons = {
+
+                "light": "💡",
+
+                "air_conditioner": "❄️",
+
+                "tv": "📺",
+
+                "smoke_sensor": "🔥",
+
+                "motion_sensor": "🚶",
+
+                "door_sensor": "🚪"
+
+            };
+
+
+            return icons[type] || "🔌";
+
+        }
+
+
+
+        /* =====================================================
+           DISPLAY DEVICE TYPES
+        ===================================================== */
+
+        function getDisplayType(type) {
+
+            const names = {
+
+                "light": "Light",
+
+                "air_conditioner":
+                    "Air Conditioner",
+
+                "tv": "TV",
+
+                "smoke_sensor":
+                    "Smoke Sensor",
+
+                "motion_sensor":
+                    "Motion Sensor",
+
+                "door_sensor":
+                    "Door Sensor"
+
+            };
+
+
+            return names[type] || type;
+
+        }
+
+
+
+        /* =====================================================
+           TOGGLE DEVICE
+        ===================================================== */
+
+        async function toggleDevice(deviceId) {
+
+            await fetch(
+
+                `/api/devices/${deviceId}/toggle`,
+
+                {
+                    method: "POST"
+                }
+
+            );
+
+
+            loadSummary();
+
+            loadDevices();
+
+        }
+
+
+
+        /* =====================================================
+           TRIGGER MOTION SENSOR
+        ===================================================== */
+
+        async function triggerSensor(sensorId) {
+
+            const response = await fetch(
+
+                `/api/sensors/${sensorId}/trigger`,
+
+                {
+                    method: "POST"
+                }
+
+            );
+
+
+            const result =
+                await response.json();
+
+
+            const resultBox =
+                document.getElementById(
+                    "trigger-result"
+                );
+
+
+            /*
+             * Handle backend errors
+             */
+
+            if (result.error) {
+
+                resultBox.innerHTML = `
+
+                    <div class="trigger-success">
+
+                        ⚠️ ${result.error}
+
+                    </div>
+
+                `;
+
+                return;
+
+            }
+
+
+            /*
+             * Display every automatic action
+             */
+
+            let actionsText = "";
+
+
+            if (
+                result.actions &&
+                result.actions.length > 0
+            ) {
+
+                actionsText =
+                    result.actions
+                        .map(
+                            action =>
+                                `💡 ${action}`
+                        )
+                        .join("<br>");
+
+            }
+
+            else {
+
+                actionsText =
+                    "No automatic action was performed.";
+
+            }
+
+
+            resultBox.innerHTML = `
+
+                <div class="trigger-success">
+
+                    🔔 ${result.message}
+
+                    <br><br>
+
+                    ${actionsText}
+
+                </div>
+
+            `;
+
+
+            loadSummary();
+
+            loadDevices();
+
+            loadHistory();
+
+        }
+
+
+
+        /* =====================================================
+           LOAD AUTOMATION RULES
+        ===================================================== */
+
+        async function loadAutomations() {
+
+            const response =
+                await fetch("/api/automations");
+
+
+            const automations =
+                await response.json();
+
+
+            const container =
+                document.getElementById(
+                    "automation-rules"
+                );
+
+
+            container.innerHTML = "";
+
+
+            automations.forEach(rule => {
+
+
+                /*
+                 * Default messages
+                 */
+
+                let triggerText = "";
+
+                let actionText = "";
+
+
+                /*
+                 * WHOLE-HOME MOTION AUTOMATION
+                 */
+
+                if (
+
+                    rule.trigger &&
+
+                    rule.trigger.type ===
+                        "motion_sensor"
+
+                ) {
+
+                    triggerText =
+                        "🚶 When motion is detected in any room";
+
+
+                    actionText =
+                        "💡 The light in that room will turn on automatically.";
+
+                }
+
+
+                /*
+                 * SMOKE AUTOMATION
+                 */
+
+                else if (
+
+                    rule.trigger &&
+
+                    rule.trigger.type ===
+                        "smoke_sensor"
+
+                ) {
+
+                    triggerText =
+                        "🔥 When smoke is detected in a monitored area";
+
+
+                    actionText =
+                        "⚠️ The configured safety action will be performed automatically.";
+
+                }
+
+
+                /*
+                 * DOOR AUTOMATION
+                 */
+
+                else if (
+
+                    rule.trigger &&
+
+                    rule.trigger.type ===
+                        "door_sensor"
+
+                ) {
+
+                    triggerText =
+                        "🚪 When a monitored door is triggered";
+
+
+                    actionText =
+                        "⚡ The configured action will be performed automatically.";
+
+                }
+
+
+                /*
+                 * UNKNOWN / FUTURE AUTOMATION
+                 */
+
+                else {
+
+                    triggerText =
+                        "⚡ When the configured condition is detected";
+
+
+                    actionText =
+                        "⚡ The configured action will be performed automatically.";
+
+                }
+
+
+                /*
+                 * Enable / Disable button
+                 */
+
+                const buttonText =
+                    rule.enabled
+                    ? "Disable"
+                    : "Enable";
+
+
+                /*
+                 * Status
+                 */
+
+                const statusClass =
+                    rule.enabled
+                    ? "automation-enabled"
+                    : "automation-disabled";
+
+
+                const statusText =
+                    rule.enabled
+
+                    ? "🟢 Automation is active"
+
+                    : "🔴 Automation is disabled";
+
+
+                /*
+                 * Create card
+                 */
+
+                container.innerHTML += `
+
+                    <div class="automation-card">
+
+
+                        <div class="automation-info">
+
+
+                            <h3>
+
+                                ⚙️ ${rule.name}
+
+                            </h3>
+
+
+                            <p class="automation-description">
+
+                                ${triggerText}
+
+                            </p>
+
+
+                            <p class="automation-description">
+
+                                ${actionText}
+
+                            </p>
+
+
+                            <span
+                                class="${statusClass}">
+
+                                ${statusText}
+
+                            </span>
+
+
+                        </div>
+
+
+                        <button
+
+                            class="automation-button"
+
+                            onclick="
+                                toggleAutomation(
+                                    ${rule.id}
+                                )
+                            ">
+
+                            ${buttonText}
+
+                        </button>
+
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+
+
+        /* =====================================================
+           ENABLE / DISABLE AUTOMATION
+        ===================================================== */
+
+        async function toggleAutomation(
+            automationId
+        ) {
+
+            const response =
+                await fetch(
+
+                    `/api/automations/${automationId}/toggle`,
+
+                    {
+                        method: "POST"
+                    }
+
+                );
+
+
+            const result =
+                await response.json();
+
+
+            console.log(result);
+
+
+            loadAutomations();
+
+        }
+
+
+
+        /* =====================================================
+           LOAD AUTOMATION HISTORY
+        ===================================================== */
+
+
+async function loadHistory() {
+
+    const response = await fetch("/api/automation-history");
+
+    const history = await response.json();
+
+    const historyList = document.getElementById("history-list");
+
+    /*
+     * No history
+     */
+
+    if (history.length === 0) {
+
+        historyList.innerHTML =
+            "No automation history yet.";
+
+        return;
+    }
+
+    /*
+     * Display newest first
+     */
+
+    historyList.innerHTML =
+
+        history
+            .slice()
+            .reverse()
+
+            .map(item => `
+
+                <div class="history-item">
+
+                    <div class="history-action">
+                        ⚡ ${item.action}
+                    </div>
+
+                </div>
+
+            `)
+
+            .join("");
+}
+
+
+
+        /* =====================================================
+           INITIAL LOAD
+        ===================================================== */
+
+        loadSummary();
+
+        loadDevices();
+
+        loadHistory();
+
+        loadAutomations();
+
+
+
+        /* =====================================================
+           AUTOMATIC REFRESH
+        ===================================================== */
+
+        setInterval(() => {
+
+            loadSummary();
+
+            loadDevices();
+
+            loadHistory();
+
+            loadAutomations();
+
+        }, 2000);
+
+
+    </script>
+
+
+</body>
+
+</html>
