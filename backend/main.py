@@ -285,7 +285,7 @@ automation_rules = [
         "name": "Motion Activated Lighting",
 
         "trigger": {
-            "type": "motion sensor"
+            "type": "motion_sensor"
         },
 
         "action": {
@@ -600,6 +600,14 @@ async def automatic_motion_clear(sensor_id: int):
 
         # Motion timeout reached
         sensor["status"] = "inactive"
+        # Check whether motion lighting automation is enabled
+        if not any(
+                rule["enabled"]
+                and rule["trigger"]["type"] == "motion_sensor"
+                for rule in automation_rules
+        ):
+            return
+
 
         # Turn off lights in the same room
         for device in devices:
@@ -627,9 +635,11 @@ async def automatic_motion_clear(sensor_id: int):
         return
 
     finally:
-        # Remove this sensor's timer
-        if sensor_id in motion_tasks:
-            del motion_tasks[sensor_id]
+        # Remove only the task that is currently finishing.
+        # Prevent cancelled tasks from deleting newer timers.
+        if motion_tasks.get(sensor_id) is asyncio.current_task():
+            motion_tasks.pop(sensor_id, None)
+
 # ============================================================
 # TRIGGER MOTION SENSOR
 # ============================================================
@@ -845,6 +855,7 @@ def hardware_sensor_event(sensor_id: int, state: str):
             "actions": []
         }
 
+
     # -----------------------------
     # INVALID STATE
     # -----------------------------
@@ -921,63 +932,63 @@ def hardware_smoke_event(
 # ============================================================
 
 @app.post("/api/sensors/{sensor_id}/clear")
-def clear_sensor(sensor_id: int):
+async def clear_sensor(sensor_id: int):
 
-    # Find the sensor
-    sensor = None
+    # Find the requested sensor
+    sensor = next(
+        (device for device in devices if device["id"] == sensor_id),
+        None
+    )
 
-    for device in devices:
-
-        if device["id"] == sensor_id:
-            sensor = device
-            break
-
-    # Sensor not found
     if sensor is None:
-        return {
-            "error": "Sensor not found"
-        }
+        return {"error": "Sensor not found"}
 
-    # Make sure it is a motion sensor
     if sensor["type"] != "motion_sensor":
-        return {
-            "error": "This device is not a motion sensor"
-        }
+        return {"error": "This device is not a motion sensor"}
 
-    # Cancel automatic timer
-    if sensor_id in motion_tasks:
+    # Safely cancel the automatic timer
+    task = motion_tasks.pop(sensor_id, None)
 
-        motion_tasks[sensor_id].cancel()
+    if task is not None:
+        task.cancel()
 
-        del motion_tasks[sensor_id]
-
-    # Set sensor inactive
+    # Reset the sensor
+    was_active = sensor["status"] == "active"
     sensor["status"] = "inactive"
 
     actions = []
 
-    # Find lights in the same room
-    for device in devices:
+    # Check whether motion lighting automation is enabled
+    automation_enabled = any(
+        rule["enabled"]
+        and rule["trigger"]["type"] == "motion_sensor"
+        for rule in automation_rules
+    )
 
-        if (
-            device["room"] == sensor["room"]
-            and device["type"] == "light"
-            and device["status"] == "on"
-        ):
+    # Only switch off lights after an active motion event
+    if was_active and automation_enabled:
 
-            device["status"] = "off"
+        for device in devices:
 
-            action_message = (
-                f"{device['name']} turned off automatically"
-            )
+            if (
+                device["room"] == sensor["room"]
+                and device["type"] == "light"
+                and device["status"] == "on"
+            ):
 
-            actions.append(action_message)
+                device["status"] = "off"
 
-            automation_history.append({
-                "sensor_id": sensor_id,
-                "device_id": device["id"],
-                "action": action_message
-            })
+                action_message = (
+                    f"{device['name']} turned off automatically"
+                )
+
+                actions.append(action_message)
+
+                automation_history.append({
+                    "sensor_id": sensor_id,
+                    "device_id": device["id"],
+                    "action": action_message
+                })
 
     return {
         "message": "No motion detected",
