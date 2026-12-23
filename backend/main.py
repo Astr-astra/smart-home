@@ -285,7 +285,7 @@ automation_rules = [
         "name": "Motion Activated Lighting",
 
         "trigger": {
-            "type": "motion sensor"
+            "type": "motion_sensor"
         },
 
         "action": {
