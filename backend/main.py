@@ -600,6 +600,14 @@ async def automatic_motion_clear(sensor_id: int):
 
         # Motion timeout reached
         sensor["status"] = "inactive"
+        # Check whether motion lighting automation is enabled
+        if not any(
+                rule["enabled"]
+                and rule["trigger"]["type"] == "motion_sensor"
+                for rule in automation_rules
+        ):
+            return
+
 
         # Turn off lights in the same room
         for device in devices:
@@ -846,6 +854,7 @@ def hardware_sensor_event(sensor_id: int, state: str):
             "sensor": sensor,
             "actions": []
         }
+
 
     # -----------------------------
     # INVALID STATE
