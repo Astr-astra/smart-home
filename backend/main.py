@@ -627,9 +627,11 @@ async def automatic_motion_clear(sensor_id: int):
         return
 
     finally:
-        # Remove this sensor's timer
-        if sensor_id in motion_tasks:
-            del motion_tasks[sensor_id]
+        # Remove only the task that is currently finishing.
+        # Prevent cancelled tasks from deleting newer timers.
+        if motion_tasks.get(sensor_id) is asyncio.current_task():
+            motion_tasks.pop(sensor_id, None)
+
 # ============================================================
 # TRIGGER MOTION SENSOR
 # ============================================================
