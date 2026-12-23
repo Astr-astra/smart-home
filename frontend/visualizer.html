@@ -1,0 +1,996 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Home | 3D Visualizer</title>
+
+    @media (min-width: 801px) {
+    body {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    header {
+        flex-shrink: 0;
+    }
+
+    .layout {
+        flex: 1;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    #viewport {
+        height: 100%;
+        min-height: 0;
+    }
+
+    #panel {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: #f1f5f9;
+        }
+
+        header {
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid #334155;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        a {
+            color: #93c5fd;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            min-height: calc(100vh - 90px);
+        }
+
+        #viewport {
+            position: relative;
+            width: 100%;
+            height: 85vh;
+            min-height: 450px;
+            overflow: hidden;
+        }
+
+        #viewport canvas {
+            display: block;
+        }
+
+        #panel {
+            padding: 20px;
+            background: #111c2e;
+            border-left: 1px solid #334155;
+        }
+
+        .device {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #1e293b;
+            border-radius: 10px;
+        }
+
+        .device h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .state {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #status {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 800px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            #viewport {
+                height: 65vh;
+            }
+        }
+    </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Home — 3D Control Center</h1>
+    <a href="/">Classic Dashboard</a>
+</header>
+
+<div class="layout">
+
+    <div id="viewport"></div>
+
+    <aside id="panel">
+
+        <h2>Device Controls</h2>
+
+        <p id="status">Connecting...</p>
+
+        <div id="device-list"></div>
+
+        <p class="instructions">
+            Drag to rotate.<br>
+            Scroll to zoom.<br>
+            Click a 3D device to interact with it.
+        </p>
+
+        <button id="reset-camera">Reset Camera</button>
+
+    </aside>
+
+</div>
+
+<script type="module">
+
+    import * as THREE from "three";
+    import { OrbitControls } from
+        "three/addons/controls/OrbitControls.js";
+
+    const viewport = document.getElementById("viewport");
+    const connection = document.getElementById("status");
+    const deviceList = document.getElementById("device-list");
+
+    // ========================================
+    // SCENE, CAMERA AND RENDERER
+    // ========================================
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x182235);
+
+    const camera = new THREE.PerspectiveCamera(
+        38,
+        viewport.clientWidth / viewport.clientHeight,
+        0.1,
+        100
+    );
+
+    camera.position.set(9, 7, 10);
+
+    const renderer = new THREE.WebGLRenderer({
+        antialias: true
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    renderer.setSize(
+        viewport.clientWidth,
+        viewport.clientHeight
+    );
+
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    viewport.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+
+    controls.target.set(0, 0.8, 0);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2;
+    controls.minDistance = 4;
+    controls.maxDistance = 30;
+    controls.update();
+    controls.saveState();
+
+    document.getElementById("reset-camera")
+        .addEventListener("click", () => controls.reset());
+
+    // ========================================
+    // LIGHTING
+    // ========================================
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+    const daylight = new THREE.DirectionalLight(0xffffff, 2);
+
+    daylight.position.set(4, 9, 6);
+    daylight.castShadow = true;
+
+    daylight.shadow.mapSize.set(1024, 1024);
+
+    daylight.shadow.camera.left = -8;
+    daylight.shadow.camera.right = 8;
+    daylight.shadow.camera.top = 8;
+    daylight.shadow.camera.bottom = -8;
+
+    scene.add(daylight);
+
+    // ========================================
+    // GEOMETRY HELPER
+    // ========================================
+
+    function box(w, h, d, color, x, y, z,
+                 parent = scene, deviceId = null) {
+
+        const mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, d),
+            new THREE.MeshStandardMaterial({ color })
+        );
+
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+
+        if (deviceId !== null) {
+            mesh.userData.deviceId = deviceId;
+        }
+
+        parent.add(mesh);
+
+        return mesh;
+    }
+
+    // ========================================
+    // LIVING ROOM AND ENTRANCE
+    // ========================================
+
+    // Living room floor
+    box(6, 0.2, 5, 0xa88460, -1, -0.1, 0);
+
+    // Living room walls
+    box(6, 2.8, 0.15, 0xd8dee9, -1, 1.4, -2.5);
+    box(0.15, 2.8, 5, 0xd8dee9, -4, 1.4, 0);
+
+    // Entrance floor
+    box(2.5, 0.2, 5, 0xa4a9b1, 3.25, -0.1, 0);
+
+    // Entrance wall sections with door opening
+    box(0.65, 2.8, 0.15, 0xd8dee9, 2.325, 1.4, -2.5);
+    box(0.65, 2.8, 0.15, 0xd8dee9, 4.175, 1.4, -2.5);
+    box(1.2, 0.6, 0.15, 0xd8dee9, 3.25, 2.5, -2.5);
+
+    // ========================================
+    // SOFA AND FURNITURE
+    // ========================================
+
+    box(2.6, 0.4, 1, 0x456b91, -1, 0.4, 1.5);
+    box(2.6, 0.8, 0.2, 0x456b91, -1, 0.8, 1.9);
+
+    box(0.22, 0.55, 1, 0x456b91, -2.3, 0.65, 1.5);
+    box(0.22, 0.55, 1, 0x456b91, 0.3, 0.65, 1.5);
+
+    // Rug
+    box(3.6, 0.025, 2.8, 0xc5b9ac, -1, 0.025, 0);
+
+    // Coffee table
+    box(1.6, 0.12, 0.8, 0x654833, -1, 0.45, 0);
+
+    for (const x of [-1.65, -0.35]) {
+        for (const z of [-0.3, 0.3]) {
+            box(0.09, 0.4, 0.09, 0x493428, x, 0.2, z);
+        }
+    }
+
+    // ========================================
+    // DEVICE 1: LIVING ROOM LIGHT
+    // ========================================
+
+    box(
+        0.08, 1.5, 0.08, 0x333333,
+        1.3, 0.75, -1.2,
+        scene, 1
+    );
+
+    const lamp = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.4, 0.4, 32),
+        new THREE.MeshStandardMaterial({
+            color: 0xffe8b3,
+            emissive: 0xffb347,
+            emissiveIntensity: 0
+        })
+    );
+
+    lamp.position.set(1.3, 1.7, -1.2);
+
+    lamp.userData.deviceId = 1;
+
+    scene.add(lamp);
+
+    const roomLight = new THREE.PointLight(
+        0xffc275, 0, 12
+    );
+
+    roomLight.position.set(1.3, 1.5, -1.2);
+
+    scene.add(roomLight);
+
+    // ========================================
+    // DEVICE 3: TELEVISION
+    // ========================================
+
+    // TV cabinet
+    box(2.3, 0.45, 0.55, 0x74543d, -1, 0.225, -2);
+
+    // Television frame
+    box(
+        2.1, 1.2, 0.12, 0x111111,
+        -1, 1.15, -2.2,
+        scene, 3
+    );
+
+    // Television screen
+    const tvScreen = box(
+        1.95, 1.05, 0.04, 0x111111,
+        -1, 1.15, -2.12,
+        scene, 3
+    );
+
+    tvScreen.material.emissive.setHex(0x267cff);
+    tvScreen.material.emissiveIntensity = 0;
+
+    // ========================================
+    // DEVICE 2: AIR CONDITIONER
+    // ========================================
+
+    box(
+        1.7, 0.38, 0.35, 0xf1f5f9,
+        -1, 2.43, -2.22,
+        scene, 2
+    );
+
+    // AC vent
+    box(
+        1.45, 0.09, 0.05, 0x334155,
+        -1, 2.31, -2.02,
+        scene, 2
+    );
+
+    // AC indicator
+    const acIndicator = box(
+        0.1, 0.05, 0.02, 0x475569,
+        -0.35, 2.47, -2.02,
+        scene, 2
+    );
+
+    // Animated airflow particles
+    const airflow = [];
+
+    for (let i = 0; i < 24; i++) {
+
+        const particle = new THREE.Mesh(
+            new THREE.SphereGeometry(0.025, 8, 8),
+            new THREE.MeshBasicMaterial({
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0.6
+            })
+        );
+
+        particle.visible = false;
+        particle.userData.decorative = true;
+
+        scene.add(particle);
+        airflow.push(particle);
+    }
+
+    // ========================================
+    // DEVICE 18: MOTION SENSOR
+    // ========================================
+
+    box(
+        0.18, 0.35, 0.3, 0xf1f5f9,
+        -3.8, 2.35, -1.4,
+        scene, 18
+    );
+
+    const motionIndicator = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 16, 16),
+        new THREE.MeshStandardMaterial({
+            color: 0x555555
+        })
+    );
+
+    motionIndicator.position.set(-3.69, 2.35, -1.4);
+    motionIndicator.userData.deviceId = 18;
+
+    scene.add(motionIndicator);
+
+    // ========================================
+    // DEVICE 17: FRONT DOOR
+    // ========================================
+
+    // Door frame
+    box(0.08, 2.2, 0.22, 0x3f2c23, 2.69, 1.1, -2.43);
+    box(0.08, 2.2, 0.22, 0x3f2c23, 3.81, 1.1, -2.43);
+    box(1.2, 0.08, 0.22, 0x3f2c23, 3.25, 2.18, -2.43);
+
+    // Door hinge group
+    const doorPivot = new THREE.Group();
+
+    doorPivot.position.set(2.73, 0, -2.40);
+
+    scene.add(doorPivot);
+
+    // Door panel
+    box(
+        1.04, 2.12, 0.09, 0x805535,
+        0.52, 1.06, 0,
+        doorPivot, 17
+    );
+
+    // Door handle
+    box(
+        0.15, 0.05, 0.1, 0xd8b65a,
+        0.88, 1.05, 0.08,
+        doorPivot, 17
+    );
+
+    let doorTarget = 0;
+
+    // ========================================
+    // DEVICE CONTROL PANEL
+    // ========================================
+
+    const deviceConfig = [
+        { id: 1, name: "Living Room Light", type: "light" },
+        { id: 2, name: "Air Conditioner", type: "air_conditioner" },
+        { id: 3, name: "Television", type: "tv" },
+        { id: 18, name: "Motion Sensor", type: "motion_sensor" },
+        { id: 17, name: "Entrance — Front Door", type: "door_sensor" }
+    ];
+
+    const elements = new Map();
+    const deviceStates = new Map();
+
+    let connected = false;
+    let busy = false;
+    let pendingRefresh = null;
+    let acOn = false;
+
+    for (const device of deviceConfig) {
+
+        const card = document.createElement("div");
+        card.className = "device";
+
+        const title = document.createElement("h3");
+        title.textContent = device.name;
+
+        const state = document.createElement("div");
+        state.className = "state";
+        state.textContent = "Connecting...";
+
+        const button = document.createElement("button");
+        button.textContent = "Please wait";
+        button.disabled = true;
+
+        button.addEventListener("click", () => {
+            controlDevice(device.id);
+        });
+
+        card.append(title, state, button);
+
+        deviceList.appendChild(card);
+
+        elements.set(device.id, { state, button });
+    }
+
+    function updatePanel() {
+
+        for (const config of deviceConfig) {
+
+            const device = deviceStates.get(config.id);
+            const element = elements.get(config.id);
+
+            element.button.disabled =
+                !connected || busy || !device;
+
+            if (!device) {
+                element.state.textContent = "Unavailable";
+                continue;
+            }
+
+            const state = device.status;
+
+            element.state.textContent =
+                `Status: ${state.toUpperCase()}`;
+
+            const active = ["on", "active", "open"].includes(state);
+
+            element.state.style.color =
+                active ? "#4ade80" : "#94a3b8";
+
+            if (config.type === "motion_sensor") {
+
+                element.button.textContent =
+                    state === "active"
+                        ? "Clear Motion"
+                        : "Trigger Motion";
+
+            } else if (config.type === "door_sensor") {
+
+                element.button.textContent =
+                    state === "open"
+                        ? "Simulate Door Closing"
+                        : "Simulate Door Opening";
+
+            } else {
+
+                element.button.textContent =
+                    state === "on"
+                        ? "Turn Off"
+                        : "Turn On";
+            }
+        }
+    }
+
+    // ========================================
+    // UPDATE 3D DEVICE STATES
+    // ========================================
+
+    function updateScene() {
+
+        const lightOn =
+            deviceStates.get(1)?.status === "on";
+
+        roomLight.intensity = lightOn ? 35 : 0;
+
+        lamp.material.emissiveIntensity =
+            lightOn ? 1.5 : 0;
+
+        // Television
+        const tvOn =
+            deviceStates.get(3)?.status === "on";
+
+        tvScreen.material.color.setHex(
+            tvOn ? 0x267cff : 0x111111
+        );
+
+        tvScreen.material.emissiveIntensity =
+            tvOn ? 0.9 : 0;
+
+        // Air conditioner
+        acOn =
+            deviceStates.get(2)?.status === "on";
+
+        acIndicator.material.color.setHex(
+            acOn ? 0x22c55e : 0x475569
+        );
+
+        for (const particle of airflow) {
+            particle.visible = acOn;
+        }
+
+        // Motion sensor
+        const motionActive =
+            deviceStates.get(18)?.status === "active";
+
+        motionIndicator.material.color.setHex(
+            motionActive ? 0xffaa00 : 0x555555
+        );
+
+        motionIndicator.material.emissive.setHex(
+            motionActive ? 0xffaa00 : 0x000000
+        );
+
+        // Front door
+        const doorOpen =
+            deviceStates.get(17)?.status === "open";
+
+        doorTarget =
+            doorOpen ? -Math.PI / 2 : 0;
+    }
+
+    // ========================================
+    // FASTAPI COMMUNICATION
+    // ========================================
+
+    async function request(url, options = {}) {
+
+        const response = await fetch(url, options);
+        const data = await response.json();
+
+        if (!response.ok || data?.error) {
+
+            throw new Error(
+                data?.error ||
+                `API request failed (${response.status})`
+            );
+        }
+
+        return data;
+    }
+
+    async function loadDevices() {
+
+        const data = await request("/api/devices", {
+            cache: "no-store"
+        });
+
+        const devices = Array.isArray(data)
+            ? data
+            : data.devices;
+
+        if (!Array.isArray(devices)) {
+            throw new Error("Invalid device response");
+        }
+
+        deviceStates.clear();
+
+        for (const device of devices) {
+            deviceStates.set(device.id, device);
+        }
+
+        connected = true;
+
+        connection.textContent = "● System connected";
+        connection.style.color = "#4ade80";
+
+        updateScene();
+        updatePanel();
+    }
+
+    // ========================================
+    // FRONT DOOR API ADAPTER
+    // ========================================
+
+    // Read the backend's documented parameters rather
+    // than hardcoding an unknown door-event signature.
+
+    let doorOperation = null;
+
+    async function sendDoorEvent(id, opening) {
+
+        if (!doorOperation) {
+
+            const spec = await request("/openapi.json");
+
+            doorOperation =
+                spec.paths["/api/hardware/door-event"]?.post;
+        }
+
+        if (!doorOperation) {
+            throw new Error("Door event endpoint unavailable");
+        }
+
+        const query = new URLSearchParams();
+
+        let hasId = false;
+        let hasState = false;
+
+        for (const parameter of doorOperation.parameters || []) {
+
+            if (parameter.in !== "query") continue;
+
+            const name = parameter.name;
+
+            if (["id", "sensor_id", "door_id", "device_id"]
+                .includes(name)) {
+
+                query.set(name, id);
+                hasId = true;
+
+            } else if (
+                ["status", "state", "door_status", "door_state",
+                 "event", "action", "is_open"]
+                    .includes(name)
+            ) {
+
+                let value;
+
+                if (parameter.schema?.type === "boolean") {
+
+                    value = opening;
+
+                } else if (parameter.schema?.enum) {
+
+                    const candidates = opening
+                        ? ["open", "opened"]
+                        : ["closed", "close"];
+
+                    value = candidates.find(
+                        item => parameter.schema.enum.includes(item)
+                    );
+
+                    if (value === undefined) {
+                        throw new Error("Unsupported door state");
+                    }
+
+                } else if (["event", "action"].includes(name)) {
+
+                    value = opening ? "open" : "close";
+
+                } else {
+
+                    value = opening ? "open" : "closed";
+                }
+
+                query.set(name, value);
+                hasState = true;
+
+            } else if (parameter.required) {
+
+                throw new Error(
+                    `Unsupported door parameter: ${name}`
+                );
+            }
+        }
+
+        if (!hasId || !hasState || doorOperation.requestBody?.required) {
+
+            throw new Error(
+                "Door API needs its exact request format"
+            );
+        }
+
+        await request(
+            `/api/hardware/door-event?${query.toString()}`,
+            { method: "POST" }
+        );
+    }
+
+    // ========================================
+    // CONTROL DEVICES
+    // ========================================
+
+    async function controlDevice(id) {
+
+        if (busy || !connected || !deviceStates.has(id)) {
+            return;
+        }
+
+        busy = true;
+        updatePanel();
+
+        try {
+
+            // Wait for an existing refresh to finish
+            if (pendingRefresh) {
+                await pendingRefresh;
+            }
+
+            const device = deviceStates.get(id);
+
+            if (device.type === "motion_sensor") {
+
+                const action =
+                    device.status === "active"
+                        ? "clear"
+                        : "trigger";
+
+                await request(
+                    `/api/sensors/${id}/${action}`,
+                    { method: "POST" }
+                );
+
+            } else if (device.type === "door_sensor") {
+
+                const opening = device.status !== "open";
+
+                await sendDoorEvent(id, opening);
+
+            } else {
+
+                await request(
+                    `/api/devices/${id}/toggle`,
+                    { method: "POST" }
+                );
+            }
+
+            await loadDevices();
+
+        } catch (error) {
+
+            // Show the error without changing the visual
+            // device state optimistically.
+            alert(error.message);
+
+        } finally {
+
+            busy = false;
+            updatePanel();
+        }
+    }
+
+    async function refresh() {
+
+        if (busy || pendingRefresh) return;
+
+        pendingRefresh = loadDevices().catch(error => {
+
+            connected = false;
+
+            connection.textContent = error.message;
+            connection.style.color = "#f87171";
+
+            updatePanel();
+        });
+
+        await pendingRefresh;
+
+        pendingRefresh = null;
+    }
+
+    refresh();
+
+    setInterval(refresh, 1000);
+
+    // ========================================
+    // CLICKABLE 3D OBJECTS
+    // ========================================
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    let pointerStart = null;
+
+    renderer.domElement.addEventListener("pointerdown", event => {
+
+        pointerStart =
+            event.button === 0 && event.isPrimary
+                ? { x: event.clientX, y: event.clientY }
+                : null;
+    });
+
+    renderer.domElement.addEventListener("pointermove", event => {
+
+        if (pointerStart && Math.hypot(
+            event.clientX - pointerStart.x,
+            event.clientY - pointerStart.y
+        ) > 5) {
+
+            pointerStart = null;
+        }
+    });
+
+    renderer.domElement.addEventListener("pointercancel", () => {
+        pointerStart = null;
+    });
+
+    renderer.domElement.addEventListener("pointerup", event => {
+
+        if (!pointerStart || !event.isPrimary) return;
+
+        pointerStart = null;
+
+        const rect =
+            renderer.domElement.getBoundingClientRect();
+
+        pointer.x =
+            ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+        pointer.y =
+            -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+
+        const hits = raycaster.intersectObjects(
+            scene.children,
+            true
+        );
+
+        const hit = hits.find(
+            item => !item.object.userData.decorative
+        );
+
+        if (hit && hit.object.userData.deviceId !== undefined) {
+
+            controlDevice(hit.object.userData.deviceId);
+        }
+    });
+
+    // ========================================
+    // RESIZE
+    // ========================================
+
+    new ResizeObserver(() => {
+
+        camera.aspect =
+            viewport.clientWidth / viewport.clientHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+            viewport.clientWidth,
+            viewport.clientHeight
+        );
+
+    }).observe(viewport);
+
+    // ========================================
+    // ANIMATION LOOP
+    // ========================================
+
+    renderer.setAnimationLoop(() => {
+
+        controls.update();
+
+        // Smooth door animation
+        doorPivot.rotation.y +=
+            (doorTarget - doorPivot.rotation.y) * 0.08;
+
+        // AC airflow animation
+        const time = performance.now() * 0.001;
+
+        if (acOn) {
+
+            airflow.forEach((particle, index) => {
+
+                const progress =
+                    (time * 0.7 + index / 24) % 1;
+
+                particle.position.set(
+                    -1 + Math.sin(index * 2.4) * 0.7,
+                    2.3 - progress * 1.1,
+                    -1.95 + progress * 1.5
+                );
+            });
+        }
+
+        renderer.render(scene, camera);
+    });
+
+</script>
+
+</body>
+</html>

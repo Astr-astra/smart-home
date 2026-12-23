@@ -15,7 +15,10 @@ motion_tasks = {}
 @app.get("/")
 def home():
     return FileResponse("frontend/index.html")
-
+# 3D visualization page
+@app.get("/visualizer")
+def visualizer():
+    return FileResponse("frontend/visualizer.html")
 
 # ============================================================
 # DEVICES
